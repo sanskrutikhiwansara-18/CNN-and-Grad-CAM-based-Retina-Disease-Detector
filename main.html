@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNN & Grad-CAM Retina Detection System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 3D Background Canvas -->
+    <canvas id="threeDCanvas"></canvas>
+    
+    <!-- Overlay Gradient -->
+    <div class="gradient-overlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="logo-text">
+                            <h1>CNN & Grad-CAM Retina Detection</h1>
+                            <p>Advanced Medical Imaging Analysis System</p>
+                        </div>
+                    </div>
+                    
+                    <!-- User Info -->
+                    <div class="user-info">
+                        <div class="user-profile">
+                            <div class="user-avatar">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                            <div class="user-details">
+                                <span class="user-name" id="displayName">User</span>
+                                <span class="user-role">Medical Professional</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-logout" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <div class="container main-container">
+            <div class="dashboard">
+                <!-- Sidebar -->
+                <aside class="sidebar">
+                    <div class="sidebar-header">
+                        <h3><i class="fas fa-network-wired"></i> Navigation</h3>
+                    </div>
+                    <nav class="nav-menu">
+                        <ul>
+                            <li class="nav-item active" data-section="upload">
+                                <div class="nav-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-title">Upload & Process</span>
+                                    <span class="nav-desc">Import retinal images</span>
+                                </div>
+                            </li>
+                            <li class="nav-item" data-section="analysis">
+                                <div class="nav-icon">
+                                    <i class="fas fa-brain"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-title">CNN Analysis</span>
+                                    <span class="nav-desc">Deep learning predictions</span>
+                                </div>
+                            </li>
+                            <li class="nav-item" data-section="visualization">
+                                <div class="nav-icon">
+                                    <i class="fas fa-fire"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-title">Heatmaps</span>
+                                    <span class="nav-desc">Grad-CAM visualization</span>
+                                </div>
+                            </li>
+                            <li class="nav-item" data-section="results">
+                                <div class="nav-icon">
+                                    <i class="fas fa-chart-medical"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-title">Clinical Report</span>
+                                    <span class="nav-desc">Detailed findings</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </nav>
+
+                    <div class="system-status">
+                        <h4><i class="fas fa-server"></i> System Status</h4>
+                        <div class="status-grid">
+                            <div class="status-item online">
+                                <span>CNN Model</span>
+                                <div class="status-indicator"></div>
+                            </div>
+                            <div class="status-item online">
+                                <span>Grad-CAM</span>
+                                <div class="status-indicator"></div>
+                            </div>
+                            <div class="status-item online">
+                                <span>Image Processing</span>
+                                <div class="status-indicator"></div>
+                            </div>
+                            <div class="status-item online">
+                                <span>Analysis Ready</span>
+                                <div class="status-indicator"></div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Main Content -->
+                <main class="main-content">
+                    <!-- Upload Section -->
+                    <section id="upload" class="content-section active">
+                        <div class="section-header">
+                            <div class="section-title">
+                                <h2><i class="fas fa-cloud-upload-alt"></i> Retinal Image Upload</h2>
+                                <p class="section-subtitle">Upload fundus images for CNN analysis and Grad-CAM visualization</p>
+                            </div>
+                        </div>
+
+                        <div class="upload-section">
+                            <div class="upload-card">
+                                <div class="upload-area" id="uploadArea">
+                                    <div class="upload-icon">
+                                        <i class="fas fa-file-medical"></i>
+                                    </div>
+                                    <h3>Drag & Drop Retinal Images</h3>
+                                    <p>Supported: JPG, PNG, DICOM • Max 50MB</p>
+                                    <input type="file" id="fileInput" accept="image/*" class="file-input">
+                                    <button class="btn btn-primary btn-upload" id="browseBtn">
+                                        <i class="fas fa-folder-open"></i> Browse Files
+                                    </button>
+                                    <div class="upload-progress" id="uploadProgress">
+                                        <div class="progress-bar"></div>
+                                        <span class="progress-text">0%</span>
+                                    </div>
+                                </div>
+
+                                <div class="upload-features">
+                                    <div class="feature">
+                                        <i class="fas fa-bolt"></i>
+                                        <div>
+                                            <h4>Real-time Processing</h4>
+                                            <p>Instant analysis with CNN</p>
+                                        </div>
+                                    </div>
+                                    <div class="feature">
+                                        <i class="fas fa-shield-alt"></i>
+                                        <div>
+                                            <h4>Secure & Private</h4>
+                                            <p>Medical grade security</p>
+                                        </div>
+                                    </div>
+                                    <div class="feature">
+                                        <i class="fas fa-chart-line"></i>
+                                        <div>
+                                            <h4>Advanced Analytics</h4>
+                                            <p>Grad-CAM interpretability</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="processing-options">
+                                <h3><i class="fas fa-sliders-h"></i> Image Processing Options</h3>
+                                <div class="options-grid">
+                                    <button class="option-btn" id="enhanceBtn">
+                                        <i class="fas fa-magic"></i>
+                                        <span>Enhance Quality</span>
+                                    </button>
+                                    <button class="option-btn" id="normalizeBtn">
+                                        <i class="fas fa-adjust"></i>
+                                        <span>Normalize</span>
+                                    </button>
+                                    <button class="option-btn" id="cropBtn">
+                                        <i class="fas fa-crop"></i>
+                                        <span>Auto-crop</span>
+                                    </button>
+                                    <button class="option-btn" id="resetBtn">
+                                        <i class="fas fa-redo"></i>
+                                        <span>Reset</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Analysis Section -->
+                    <section id="analysis" class="content-section">
+                        <div class="section-header">
+                            <div class="section-title">
+                                <h2><i class="fas fa-brain"></i> CNN Deep Learning Analysis</h2>
+                                <p class="section-subtitle">Convolutional Neural Network predictions with confidence scores</p>
+                            </div>
+                            <div class="section-actions">
+                                <button class="btn btn-primary" id="runAnalysis">
+                                    <i class="fas fa-play"></i> Run Analysis
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="analysis-container">
+                            <div class="image-display">
+                                <div class="image-header">
+                                    <h3>Uploaded Retinal Image</h3>
+                                    <div class="image-meta">
+                                        <span><i class="fas fa-ruler"></i> 512×512px</span>
+                                        <span><i class="fas fa-palette"></i> RGB</span>
+                                    </div>
+                                </div>
+                                <div class="image-preview" id="originalImage">
+                                    <div class="placeholder">
+                                        <i class="fas fa-eye"></i>
+                                        <p>Upload image to begin analysis</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="analysis-results">
+                                <div class="results-header">
+                                    <h3>Disease Probability Analysis</h3>
+                                    <div class="confidence-badge">
+                                        <span class="confidence-value" id="overallConfidence">0%</span>
+                                        <span class="confidence-label">Confidence</span>
+                                    </div>
+                                </div>
+
+                                <div class="probability-list">
+                                    <div class="probability-item">
+                                        <div class="disease-info">
+                                            <span class="disease-name">Diabetic Retinopathy</span>
+                                            <span class="disease-code">ICD-10: E11.3</span>
+                                        </div>
+                                        <div class="probability-meter">
+                                            <div class="meter-track">
+                                                <div class="meter-fill" style="width: 0%" data-probability="0"></div>
+                                            </div>
+                                            <span class="probability-value">0%</span>
+                                        </div>
+                                    </div>
+                                    <div class="probability-item">
+                                        <div class="disease-info">
+                                            <span class="disease-name">Age-related Macular Degeneration</span>
+                                            <span class="disease-code">ICD-10: H35.3</span>
+                                        </div>
+                                        <div class="probability-meter">
+                                            <div class="meter-track">
+                                                <div class="meter-fill" style="width: 0%" data-probability="0"></div>
+                                            </div>
+                                            <span class="probability-value">0%</span>
+                                        </div>
+                                    </div>
+                                    <div class="probability-item">
+                                        <div class="disease-info">
+                                            <span class="disease-name">Glaucoma</span>
+                                            <span class="disease-code">ICD-10: H40.9</span>
+                                        </div>
+                                        <div class="probability-meter">
+                                            <div class="meter-track">
+                                                <div class="meter-fill" style="width: 0%" data-probability="0"></div>
+                                            </div>
+                                            <span class="probability-value">0%</span>
+                                        </div>
+                                    </div>
+                                    <div class="probability-item">
+                                        <div class="disease-info">
+                                            <span class="disease-name">Hypertensive Retinopathy</span>
+                                            <span class="disease-code">ICD-10: H35.0</span>
+                                        </div>
+                                        <div class="probability-meter">
+                                            <div class="meter-track">
+                                                <div class="meter-fill" style="width: 0%" data-probability="0"></div>
+                                            </div>
+                                            <span class="probability-value">0%</span>
+                                        </div>
+                                    </div>
+                                    <div class="probability-item">
+                                        <div class="disease-info">
+                                            <span class="disease-name">Normal Retina</span>
+                                            <span class="disease-code">No pathology detected</span>
+                                        </div>
+                                        <div class="probability-meter">
+                                            <div class="meter-track">
+                                                <div class="meter-fill" style="width: 0%" data-probability="0"></div>
+                                            </div>
+                                            <span class="probability-value">0%</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="disease-diagnosis" id="diseaseDiagnosis" style="display: none;">
+                                    <h4><i class="fas fa-diagnoses"></i> Primary Diagnosis</h4>
+                                    <div class="diagnosis-card">
+                                        <div class="diagnosis-content">
+                                            <span class="diagnosis-name" id="primaryDiseaseName">--</span>
+                                            <span class="diagnosis-confidence" id="primaryDiseaseConfidence">--</span>
+                                        </div>
+                                        <div class="diagnosis-details">
+                                            <p id="diseaseDescription">--</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="metrics-grid">
+                                    <div class="metric-card">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                        <div class="metric-content">
+                                            <span class="metric-value" id="processingTime">0.0s</span>
+                                            <span class="metric-label">Processing Time</span>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-layer-group"></i>
+                                        </div>
+                                        <div class="metric-content">
+                                            <span class="metric-value" id="layersActivated">0</span>
+                                            <span class="metric-label">CNN Layers</span>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-memory"></i>
+                                        </div>
+                                        <div class="metric-content">
+                                            <span class="metric-value" id="parametersUsed">0M</span>
+                                            <span class="metric-label">Parameters</span>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-tachometer-alt"></i>
+                                        </div>
+                                        <div class="metric-content">
+                                            <span class="metric-value" id="inferenceSpeed">0ms</span>
+                                            <span class="metric-label">Inference Speed</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Visualization Section -->
+                    <section id="visualization" class="content-section">
+                        <div class="section-header">
+                            <div class="section-title">
+                                <h2><i class="fas fa-fire"></i> Heatmap & Grad-CAM Visualization</h2>
+                                <p class="section-subtitle">Interactive activation maps for CNN interpretability</p>
+                            </div>
+                        </div>
+
+                        <div class="visualization-container">
+                            <div class="visualization-controls">
+                                <h3><i class="fas fa-sliders-h"></i> Visualization Settings</h3>
+                                
+                                <div class="control-group">
+                                    <label for="visualizationType">
+                                        <i class="fas fa-chart-area"></i> Display Mode
+                                    </label>
+                                    <select id="visualizationType">
+                                        <option value="heatmap">Heatmap Overlay</option>
+                                        <option value="gradcam">Grad-CAM</option>
+                                        <option value="combined">Combined View</option>
+                                        <option value="sidebyside">Side-by-Side</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="control-group">
+                                    <label for="colormap">
+                                        <i class="fas fa-palette"></i> Color Map
+                                    </label>
+                                    <select id="colormap">
+                                        <option value="viridis">Viridis</option>
+                                        <option value="plasma">Plasma</option>
+                                        <option value="hot">Hot</option>
+                                        <option value="cool">Cool</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="control-group">
+                                    <label for="opacity">
+                                        <i class="fas fa-adjust"></i> Opacity: <span id="opacityValue">70%</span>
+                                    </label>
+                                    <input type="range" id="opacity" min="10" max="100" value="70">
+                                </div>
+                                
+                                <div class="control-group">
+                                    <label for="threshold">
+                                        <i class="fas fa-filter"></i> Threshold: <span id="thresholdValue">30%</span>
+                                    </label>
+                                    <input type="range" id="threshold" min="0" max="100" value="30">
+                                </div>
+                                
+                                <div class="control-buttons">
+                                    <button class="btn btn-primary" id="generateHeatmap">
+                                        <i class="fas fa-fire"></i> Generate Heatmap
+                                    </button>
+                                    <button class="btn btn-secondary" id="generateGradcam">
+                                        <i class="fas fa-network-wired"></i> Generate Grad-CAM
+                                    </button>
+                                    <button class="btn btn-outline" id="compareBoth">
+                                        <i class="fas fa-columns"></i> Compare Both
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="visualization-viewer">
+                                <div class="viewer-header">
+                                    <h3 id="visualizationTitle">Activation Visualization</h3>
+                                    <div class="viewer-tools">
+                                        <button class="tool-btn" data-tool="zoom"><i class="fas fa-search-plus"></i></button>
+                                        <button class="tool-btn" data-tool="pan"><i class="fas fa-hand-paper"></i></button>
+                                        <button class="tool-btn" data-tool="download"><i class="fas fa-download"></i></button>
+                                    </div>
+                                </div>
+                                
+                                <div class="viewer-container">
+                                    <div class="visualization-placeholder" id="visualizationPlaceholder">
+                                        <div class="placeholder-content">
+                                            <i class="fas fa-fire"></i>
+                                            <h4>No Visualization Generated</h4>
+                                            <p>Upload an image and run analysis to generate heatmaps</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Side by Side Comparison -->
+                                    <div class="comparison-view" id="comparisonView" style="display: none;">
+                                        <div class="comparison-row">
+                                            <div class="comparison-column">
+                                                <h4>Heatmap Overlay</h4>
+                                                <div class="comparison-image" id="heatmapComparison">
+                                                    <div class="placeholder-small">
+                                                        <i class="fas fa-fire"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="comparison-column">
+                                                <h4>Grad-CAM Activation</h4>
+                                                <div class="comparison-image" id="gradcamComparison">
+                                                    <div class="placeholder-small">
+                                                        <i class="fas fa-network-wired"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="comparison-footer">
+                                            <p><strong>Comparison:</strong> Heatmap shows activation intensity, Grad-CAM shows decision-influencing regions</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Single Visualization -->
+                                    <canvas id="heatmapCanvas" style="display: none;"></canvas>
+                                </div>
+                                
+                                <div class="visualization-info">
+                                    <div class="info-card">
+                                        <i class="fas fa-info-circle"></i>
+                                        <div>
+                                            <h4>Heatmap Interpretation</h4>
+                                            <p>Red areas indicate high CNN activation, showing regions most influential for diagnosis</p>
+                                        </div>
+                                    </div>
+                                    <div class="info-card">
+                                        <i class="fas fa-lightbulb"></i>
+                                        <div>
+                                            <h4>Grad-CAM Insight</h4>
+                                            <p>Visualizes which parts of the image were important for the CNN's decision</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Results Section -->
+                    <section id="results" class="content-section">
+                        <div class="section-header">
+                            <div class="section-title">
+                                <h2><i class="fas fa-chart-medical"></i> Clinical Diagnostic Report</h2>
+                                <p class="section-subtitle">Comprehensive findings with clinical recommendations</p>
+                            </div>
+                            <div class="section-actions">
+                                <button class="btn btn-primary" id="exportReport">
+                                    <i class="fas fa-file-pdf"></i> Export PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="results-container">
+                            <div class="report-header">
+                                <div class="report-title">
+                                    <h3>CNN & Grad-CAM Retinal Analysis Report</h3>
+                                    <p id="reportDate">Generated: --</p>
+                                </div>
+                                <div class="report-meta">
+                                    <div class="meta-item">
+                                        <span class="meta-label">Report ID:</span>
+                                        <span class="meta-value" id="reportId">--</span>
+                                    </div>
+                                    <div class="meta-item">
+                                        <span class="meta-label">Model Version:</span>
+                                        <span class="meta-value">CNN-GradCAM v2.1.4</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="report-content">
+                                <div class="findings-section">
+                                    <h4><i class="fas fa-stethoscope"></i> Primary Findings</h4>
+                                    <div class="findings-grid">
+                                        <div class="finding-card critical" id="primaryFinding">
+                                            <div class="finding-header">
+                                                <i class="fas fa-exclamation-triangle"></i>
+                                                <h5>Primary Condition</h5>
+                                            </div>
+                                            <div class="finding-content">
+                                                <span class="finding-value" id="primaryCondition">No analysis performed</span>
+                                                <span class="finding-confidence" id="primaryConfidence">--</span>
+                                            </div>
+                                        </div>
+                                        <div class="finding-card">
+                                            <div class="finding-header">
+                                                <i class="fas fa-layer-group"></i>
+                                                <h5>Severity Level</h5>
+                                            </div>
+                                            <div class="finding-content">
+                                                <span class="finding-value" id="severityLevel">--</span>
+                                            </div>
+                                        </div>
+                                        <div class="finding-card">
+                                            <div class="finding-header">
+                                                <i class="fas fa-calendar-check"></i>
+                                                <h5>Recommended Action</h5>
+                                            </div>
+                                            <div class="finding-content">
+                                                <span class="finding-value" id="recommendedAction">Upload image for analysis</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="details-section">
+                                    <h4><i class="fas fa-microscope"></i> Detailed Analysis</h4>
+                                    <div class="details-content">
+                                        <div class="detail-item">
+                                            <h5>CNN Model Interpretation</h5>
+                                            <p id="modelInterpretation">The convolutional neural network analyzed the retinal image through multiple layers, extracting features at different scales. Activation patterns indicate areas of clinical interest.</p>
+                                        </div>
+                                        <div class="detail-item">
+                                            <h5>Grad-CAM Activation Analysis</h5>
+                                            <p id="gradcamAnalysis">Gradient-weighted Class Activation Mapping reveals the regions that most influenced the model's prediction, providing transparency and clinical interpretability for the diagnosis.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="notes-section">
+                                    <h4><i class="fas fa-notes-medical"></i> Clinical Notes</h4>
+                                    <div class="notes-editor">
+                                        <textarea id="clinicalNotes" placeholder="Enter clinical observations, differential diagnoses, or treatment recommendations..."></textarea>
+                                        <div class="notes-actions">
+                                            <button class="btn btn-secondary" id="saveNotes">
+                                                <i class="fas fa-save"></i> Save Notes
+                                            </button>
+                                            <button class="btn btn-outline" id="clearNotes">
+                                                <i class="fas fa-trash"></i> Clear
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-info">
+                        <div class="footer-logo">
+                            <i class="fas fa-eye"></i>
+                            <span>Medical Imaging Analysis System</span>
+                        </div>
+                        <p class="footer-note">Advanced CNN & Grad-CAM visualization for clinical decision support</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
